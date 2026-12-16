@@ -9,7 +9,7 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Font - Rubik -->
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- SheetJS for Excel Import/Export -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Canvas Confetti -->
@@ -43,6 +43,25 @@
             backdrop-filter: blur(10px);
             border: 2px solid rgba(255, 255, 255, 0.7);
         }
+
+        .vowel-en {
+            font-family: 'Fredoka', 'Rubik', sans-serif;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .vowel-audio {
+            padding: 0.35rem 0.65rem;
+            border-radius: 0.75rem;
+            background: white;
+            color: #4338ca;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .vowel-audio:hover {
+            background: #eef2ff;
+        }
     </style>
 </head>
 <body class="text-slate-800 flex flex-col min-h-screen">
@@ -70,6 +89,11 @@
                     class="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 bg-sky-500 text-white shadow-md">
                     <i class="fa-solid fa-gamepad text-lg"></i>
                     <span>מצב משחק</span>
+                </button>
+                <button id="btn-mode-vowels" onclick="switchMainMode('vowels')"
+                    class="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900">
+                    <span class="text-lg">🔤</span>
+                    <span>קסם התנועות</span>
                 </button>
                 <button id="btn-mode-admin" onclick="requestAdminMode()" 
                     class="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900">
@@ -177,6 +201,89 @@
 
             </div>
 
+        </section>
+
+        <!-- ==================== VOWEL LEARNING MODE ==================== -->
+        <section id="section-vowels" class="hidden space-y-6">
+            <div class="text-center">
+                <span class="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 font-bold text-xs rounded-full mb-2">לומדים ומשחקים</span>
+                <h2 class="text-3xl font-black text-slate-800">קסם התנועות באנגלית ✨</h2>
+                <p class="text-sm text-slate-500 mt-1">תנועות קצרות, ארוכות וכלל ה-Magic E</p>
+            </div>
+
+            <nav class="flex flex-wrap gap-2 justify-center bg-white/80 p-2 rounded-2xl shadow-sm">
+                <button onclick="setVowelTopic('intro')" id="vowel-tab-intro" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white">אותיות התנועה</button>
+                <button onclick="setVowelTopic('short-long')" id="vowel-tab-short-long" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">קצרה וארוכה</button>
+                <button onclick="setVowelTopic('magic-e')" id="vowel-tab-magic-e" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">קסם ה-Magic E 🪄</button>
+                <button onclick="setVowelTopic('teams')" id="vowel-tab-teams" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">צמדי תנועות</button>
+                <button onclick="setVowelTopic('practice')" id="vowel-tab-practice" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">משחק תרגול 🎮</button>
+            </nav>
+
+            <div id="vowel-panel-intro" class="vowel-panel glass-panel rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <h3 class="text-2xl font-black mb-2">מהן אותיות התנועה (Vowels)?</h3>
+                    <p class="text-slate-600">באנגלית חמש אותיות תנועה עיקריות. לכל אחת יש שם וצלילים משלה:</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 text-center"><div class="vowel-en text-4xl font-black text-rose-600">A a</div><p class="text-xs text-slate-500 my-2">שם האות: אֵיי · apple</p><button onclick="speakWord('apple')" class="vowel-audio">🔊 השמעה</button></div>
+                    <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-4 text-center"><div class="vowel-en text-4xl font-black text-amber-600">E e</div><p class="text-xs text-slate-500 my-2">שם האות: אִי · egg</p><button onclick="speakWord('egg')" class="vowel-audio">🔊 השמעה</button></div>
+                    <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-4 text-center"><div class="vowel-en text-4xl font-black text-emerald-600">I i</div><p class="text-xs text-slate-500 my-2">שם האות: אַיי · igloo</p><button onclick="speakWord('igloo')" class="vowel-audio">🔊 השמעה</button></div>
+                    <div class="rounded-2xl bg-sky-50 border-2 border-sky-200 p-4 text-center"><div class="vowel-en text-4xl font-black text-sky-600">O o</div><p class="text-xs text-slate-500 my-2">שם האות: אוֹאוּ · octopus</p><button onclick="speakWord('octopus')" class="vowel-audio">🔊 השמעה</button></div>
+                    <div class="col-span-2 sm:col-span-1 rounded-2xl bg-purple-50 border-2 border-purple-200 p-4 text-center"><div class="vowel-en text-4xl font-black text-purple-600">U u</div><p class="text-xs text-slate-500 my-2">שם האות: יוּ · umbrella</p><button onclick="speakWord('umbrella')" class="vowel-audio">🔊 השמעה</button></div>
+                </div>
+                <div class="mt-5 bg-indigo-50 rounded-2xl p-4 text-sm text-indigo-900"><strong>ומה עם Y?</strong> לפעמים היא מתנהגת כמו תנועה, למשל בסוף <span class="vowel-en font-bold">sky</span> או <span class="vowel-en font-bold">happy</span>. <button onclick="speakWord('sky')" class="underline font-bold">🔊 sky</button> · <button onclick="speakWord('happy')" class="underline font-bold">🔊 happy</button></div>
+            </div>
+
+            <div id="vowel-panel-short-long" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="text-center mb-6"><h3 class="text-2xl font-black mb-2">תנועה קצרה מול תנועה ארוכה</h3><p class="text-slate-600">תנועה ארוכה בדרך כלל אומרת את שם האות; האיות וההגייה באנגלית משתנים ממילה למילה.</p></div>
+                <div class="grid md:grid-cols-2 gap-4 mb-5">
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-4"><h4 class="font-extrabold text-orange-800">⚡ תנועה קצרה</h4><p class="text-sm mt-1 text-orange-900">צליל קצר, למשל במילה <span class="vowel-en font-bold">cat</span>.</p></div>
+                    <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4"><h4 class="font-extrabold text-teal-800">🎶 תנועה ארוכה</h4><p class="text-sm mt-1 text-teal-900">לרוב נשמעת כמו שם האות, למשל <span class="vowel-en font-bold">cake</span>.</p></div>
+                </div>
+                <div id="vowel-short-long-list" class="space-y-3"></div>
+            </div>
+
+            <div id="vowel-panel-magic-e" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="text-center max-w-2xl mx-auto mb-6"><h3 class="text-2xl font-black mb-2">קסם ה-Magic E 🪄</h3><p class="text-slate-600">במילים רבות, e שקטה בסוף המילה משנה את צליל התנועה שלפניה: <span class="vowel-en font-bold">cap → cape</span>.</p></div>
+                <div class="max-w-2xl mx-auto bg-gradient-to-br from-purple-900 to-indigo-900 text-white rounded-3xl p-6 text-center">
+                    <div id="vowel-magic-selector" class="flex flex-wrap justify-center gap-2 mb-5"></div>
+                    <div class="bg-white/10 rounded-2xl p-5 mb-5">
+                        <div class="flex items-center justify-center gap-3"><span id="vowel-magic-emoji" class="text-5xl">🧢</span><span id="vowel-magic-word" class="vowel-en text-5xl font-black">cap</span></div>
+                        <p id="vowel-magic-meaning" class="text-lg font-bold text-amber-300 mt-2">כובע מצחייה</p>
+                        <p id="vowel-magic-note" class="text-sm text-indigo-200">תנועת A קצרה</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="speakVowelMagicWord()" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 font-bold rounded-xl">🔊 הקשיבו למילה</button>
+                        <button id="vowel-magic-toggle" onclick="toggleVowelMagic()" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold rounded-xl">🪄 הוסיפו Magic E</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vowel-panel-teams" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="text-center mb-6"><h3 class="text-2xl font-black mb-2">צמדי תנועות (Vowel Teams) 👯</h3><p class="text-slate-600">צירופי תנועות יכולים ליצור צליל משותף. הכלל "הראשונה מדברת" הוא רק כלל אצבע — יש גם יוצאי דופן.</p></div>
+                <div id="vowel-teams-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <div id="vowel-panel-practice" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl text-center">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <h3 class="text-2xl font-black">משחק תרגול 🎮</h3>
+                    <div class="flex gap-3 text-sm font-extrabold"><span class="bg-amber-100 text-amber-800 px-3 py-2 rounded-xl">⭐ ניקוד: <span id="vowel-score">0</span></span><span class="bg-orange-100 text-orange-800 px-3 py-2 rounded-xl">🔥 רצף: <span id="vowel-streak">0</span></span></div>
+                </div>
+                <label for="vowel-quiz-mode" class="font-bold text-sm text-slate-600">סוג שאלות: </label>
+                <select id="vowel-quiz-mode" onchange="nextVowelQuestion()" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 font-bold text-indigo-700">
+                    <option value="all">הכל מעורבב</option><option value="short-long">קצרה או ארוכה?</option><option value="magic-e">אתגר Magic E</option><option value="sound-match">זיהוי צליל</option>
+                </select>
+                <div class="max-w-md mx-auto bg-slate-50 border-2 border-slate-100 rounded-3xl p-6 my-5">
+                    <span id="vowel-quiz-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">הקשיבו וזהו</span>
+                    <p id="vowel-quiz-prompt" class="font-bold text-lg my-4"></p>
+                    <div id="vowel-quiz-emoji" class="text-5xl mb-2"></div>
+                    <div id="vowel-quiz-word" class="vowel-en text-5xl font-black mb-2"></div>
+                    <p id="vowel-quiz-hint" class="text-sm text-slate-500 mb-4"></p>
+                    <button onclick="speakVowelQuestion()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl">🔊 השמיעו שוב</button>
+                </div>
+                <div id="vowel-quiz-options" class="grid sm:grid-cols-2 gap-3 max-w-xl mx-auto"></div>
+                <div id="vowel-quiz-feedback" class="hidden mt-5 p-4 rounded-2xl text-right border-2"></div>
+            </div>
         </section>
 
 
@@ -482,6 +589,7 @@
             loadWordBank();
             renderAdminTable();
             startNewQuestion();
+            initVowelLearning();
         };
 
         function loadWordBank() {
@@ -609,23 +717,37 @@
             currentMode = mode;
             const gameSection = document.getElementById('section-game');
             const adminSection = document.getElementById('section-admin');
+            const vowelsSection = document.getElementById('section-vowels');
             const btnGame = document.getElementById('btn-mode-game');
             const btnAdmin = document.getElementById('btn-mode-admin');
+            const btnVowels = document.getElementById('btn-mode-vowels');
+            const activeButtonClass = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 bg-sky-500 text-white shadow-md";
+            const inactiveButtonClass = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
 
             if (mode === 'game') {
                 gameSection.classList.remove('hidden');
                 adminSection.classList.add('hidden');
-                
-                btnGame.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 bg-sky-500 text-white shadow-md";
-                btnAdmin.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
+                vowelsSection.classList.add('hidden');
+                btnGame.className = activeButtonClass;
+                btnAdmin.className = inactiveButtonClass;
+                btnVowels.className = inactiveButtonClass;
                 
                 startNewQuestion();
+            } else if (mode === 'vowels') {
+                gameSection.classList.add('hidden');
+                adminSection.classList.add('hidden');
+                vowelsSection.classList.remove('hidden');
+                btnGame.className = inactiveButtonClass;
+                btnAdmin.className = inactiveButtonClass;
+                btnVowels.className = activeButtonClass;
             } else {
                 gameSection.classList.add('hidden');
+                vowelsSection.classList.add('hidden');
                 adminSection.classList.remove('hidden');
 
-                btnAdmin.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 bg-sky-500 text-white shadow-md";
-                btnGame.className = "flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
+                btnAdmin.className = activeButtonClass;
+                btnGame.className = inactiveButtonClass;
+                btnVowels.className = inactiveButtonClass;
                 
                 renderAdminTable();
             }
@@ -996,6 +1118,177 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
+        }
+
+        // ================= VOWEL LEARNING MODE =================
+        const vowelShortLongPairs = [
+            { vowel: 'A', color: 'rose', shortWord: 'cat', shortHe: 'חתול', longWord: 'cake', longHe: 'עוגה' },
+            { vowel: 'E', color: 'amber', shortWord: 'bed', shortHe: 'מיטה', longWord: 'tree', longHe: 'עץ' },
+            { vowel: 'I', color: 'emerald', shortWord: 'sit', shortHe: 'לשבת', longWord: 'bike', longHe: 'אופניים' },
+            { vowel: 'O', color: 'sky', shortWord: 'hot', shortHe: 'חם', longWord: 'home', longHe: 'בית' },
+            { vowel: 'U', color: 'purple', shortWord: 'sun', shortHe: 'שמש', longWord: 'cube', longHe: 'קובייה' }
+        ];
+
+        const vowelMagicPairs = [
+            { base: 'cap', baseHe: 'כובע מצחייה', baseEmoji: '🧢', magic: 'cape', magicHe: 'גלימה', magicEmoji: '🦸', vowel: 'A' },
+            { base: 'kit', baseHe: 'ערכת כלים', baseEmoji: '🧰', magic: 'kite', magicHe: 'עפיפון', magicEmoji: '🪁', vowel: 'I' },
+            { base: 'hop', baseHe: 'לקפוץ', baseEmoji: '🐇', magic: 'hope', magicHe: 'תקווה', magicEmoji: '🌟', vowel: 'O' },
+            { base: 'cub', baseHe: 'גור דובים', baseEmoji: '🐻', magic: 'cube', magicHe: 'קובייה', magicEmoji: '🧊', vowel: 'U' },
+            { base: 'tap', baseHe: 'ברז / הקשה', baseEmoji: '🚰', magic: 'tape', magicHe: 'סרט הדבקה', magicEmoji: '🎞️', vowel: 'A' }
+        ];
+
+        const vowelTeams = [
+            { team: 'ee / ea', sound: 'צליל E ארוכה ("אִי")', examples: [{ word: 'bee', meaning: 'דבורה 🐝' }, { word: 'read', meaning: 'לקרוא 📖' }] },
+            { team: 'ai / ay', sound: 'צליל A ארוכה ("אֵיי")', examples: [{ word: 'rain', meaning: 'גשם 🌧️' }, { word: 'play', meaning: 'לשחק ⚽' }] },
+            { team: 'oa / ow', sound: 'צליל O ארוכה ("אוֹאוּ")', examples: [{ word: 'boat', meaning: 'סירה ⛵' }, { word: 'snow', meaning: 'שלג ❄️' }] },
+            { team: 'oo', sound: 'צליל "אוּ" ארוך או קצר', examples: [{ word: 'moon', meaning: 'ירח 🌙' }, { word: 'book', meaning: 'ספר 📘' }] },
+            { team: 'ou / ow', sound: 'צליל "אַאוּ"', examples: [{ word: 'house', meaning: 'בית 🏠' }, { word: 'cow', meaning: 'פרה 🐄' }] },
+            { team: 'oi / oy', sound: 'צליל "אוֹי"', examples: [{ word: 'coin', meaning: 'מטבע 🪙' }, { word: 'boy', meaning: 'ילד 👦' }] }
+        ];
+
+        const vowelQuestionBank = [
+            { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'cat', display: 'c<span class="text-rose-500 underline decoration-4">a</span>t', emoji: '🐱', hint: '(חתול)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'short', explanation: 'ב-cat האות A מייצגת תנועה קצרה.' },
+            { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'bike', display: 'b<span class="text-emerald-500 underline decoration-4">i</span>ke', emoji: '🚲', hint: '(אופניים)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'long', explanation: 'ב-bike ה-i נשמעת כמו שם האות I; ה-e הסופית שקטה.' },
+            { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'sun', display: 's<span class="text-purple-500 underline decoration-4">u</span>n', emoji: '☀️', hint: '(שמש)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'short', explanation: 'ב-sun האות U מייצגת תנועה קצרה.' },
+            { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'tree', display: 'tr<span class="text-amber-500 underline decoration-4">ee</span>', emoji: '🌳', hint: '(עץ)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'long', explanation: 'ב-tree צמד האותיות ee מייצג צליל ארוך.' },
+            { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'home', display: 'h<span class="text-sky-500 underline decoration-4">o</span>me', emoji: '🏠', hint: '(בית)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'long', explanation: 'ב-home ה-e הסופית שקטה וה-o נשמעת כמו שם האות O.' },
+            { type: 'magic-e', badge: 'אתגר ה-Magic E 🪄', prompt: 'איזו מילה שמעתם?', word: 'kite', display: '❓ 🎧 ❓', emoji: '🪁', hint: '(עפיפון)', options: [{ id: 'kit', label: 'kit (I קצרה)' }, { id: 'kite', label: 'kite (עם Magic E)' }], answer: 'kite', explanation: 'שמענו kite: ה-i נשמעת כמו שם האות I וה-e בסוף שקטה.' },
+            { type: 'magic-e', badge: 'אתגר ה-Magic E 🪄', prompt: 'איזו מילה שמעתם?', word: 'cap', display: '❓ 🎧 ❓', emoji: '🧢', hint: '(כובע מצחייה)', options: [{ id: 'cap', label: 'cap (A קצרה)' }, { id: 'cape', label: 'cape (עם Magic E)' }], answer: 'cap', explanation: 'שמענו cap, עם תנועת A קצרה וללא e בסוף.' },
+            { type: 'magic-e', badge: 'אתגר ה-Magic E 🪄', prompt: 'איזו מילה שמעתם?', word: 'cube', display: '❓ 🎧 ❓', emoji: '🧊', hint: '(קובייה)', options: [{ id: 'cub', label: 'cub (U קצרה)' }, { id: 'cube', label: 'cube (עם Magic E)' }], answer: 'cube', explanation: 'ב-cube האות U נשמעת ארוכה וה-e הסופית שקטה.' },
+            { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'איזו אות תנועה חסרה במילה ששמעתם?', word: 'bed', display: 'b<span class="text-indigo-600">_</span>d', emoji: '🛏️', hint: '(מיטה)', options: [{ id: 'e', label: 'e (צליל קצר)' }, { id: 'a', label: 'a (צליל קצר)' }], answer: 'e', explanation: 'המילה bed נכתבת עם האות e.' },
+            { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה rain, איזה צליל יוצר הצמד ai?', word: 'rain', display: 'r<span class="text-indigo-600 underline decoration-4">ai</span>n', emoji: '🌧️', hint: '(גשם)', options: [{ id: 'long-a', label: 'צליל A ארוכה ("אֵיי")' }, { id: 'long-i', label: 'צליל I ארוכה ("אַיי")' }], answer: 'long-a', explanation: 'ב-rain הצירוף ai מייצג צליל A ארוכה.' },
+            { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה boat, איזו תנועה עושה את הדיבור?', word: 'boat', display: 'b<span class="text-sky-600 underline decoration-4">oa</span>t', emoji: '⛵', hint: '(סירה)', options: [{ id: 'o', label: 'האות O (צליל ארוך)' }, { id: 'a', label: 'האות A (צליל קצר)' }], answer: 'o', explanation: 'ב-boat האות o היא הראשונה בצמד oa.' }
+        ];
+
+        let vowelMagicIndex = 0;
+        let vowelMagicActive = false;
+        let vowelCurrentQuestion = null;
+        let vowelLastQuestion = null;
+        let vowelQuestionAnswered = false;
+        let vowelScore = 0;
+        let vowelStreak = 0;
+
+        function initVowelLearning() {
+            document.getElementById('vowel-short-long-list').innerHTML = vowelShortLongPairs.map(item => `
+                <div class="grid sm:grid-cols-11 items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="sm:col-span-1 text-center"><span class="vowel-en inline-flex w-10 h-10 rounded-xl bg-${item.color}-500 text-white font-black text-2xl items-center justify-center">${item.vowel}</span></div>
+                    <div class="sm:col-span-5 flex items-center justify-between bg-white p-3 rounded-xl border border-orange-200">
+                        <div><span class="text-xs font-bold text-orange-600 block">תנועה קצרה</span><span class="vowel-en text-2xl font-bold">${item.shortWord}</span> <span class="text-xs text-slate-500">(${item.shortHe})</span></div>
+                        <button onclick="speakWord('${item.shortWord}')" class="vowel-audio" aria-label="השמעת ${item.shortWord}">🔊</button>
+                    </div>
+                    <div class="sm:col-span-5 flex items-center justify-between bg-white p-3 rounded-xl border border-teal-200">
+                        <div><span class="text-xs font-bold text-teal-600 block">תנועה ארוכה</span><span class="vowel-en text-2xl font-bold">${item.longWord}</span> <span class="text-xs text-slate-500">(${item.longHe})</span></div>
+                        <button onclick="speakWord('${item.longWord}')" class="vowel-audio" aria-label="השמעת ${item.longWord}">🔊</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('vowel-magic-selector').innerHTML = vowelMagicPairs.map((pair, index) => `
+                <button onclick="selectVowelMagicPair(${index})" id="vowel-magic-pair-${index}" class="px-3 py-2 rounded-xl text-sm font-bold ${index === 0 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white hover:bg-white/25'}"><span class="vowel-en">${pair.base} → ${pair.magic}</span></button>
+            `).join('');
+
+            document.getElementById('vowel-teams-grid').innerHTML = vowelTeams.map(team => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <span class="vowel-en text-2xl font-black text-indigo-600 bg-indigo-100 px-3 py-1 rounded-xl">${team.team}</span>
+                    <p class="text-sm font-bold text-slate-700 mt-2 mb-3">${team.sound}</p>
+                    <div class="space-y-2">${team.examples.map(example => `
+                        <button onclick="speakWord('${example.word}')" class="w-full flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-sm hover:border-indigo-300">
+                            <span class="text-slate-700">${example.meaning}</span><span class="vowel-en font-extrabold text-indigo-700">${example.word} 🔊</span>
+                        </button>
+                    `).join('')}</div>
+                </div>
+            `).join('');
+            updateVowelMagicDisplay();
+        }
+
+        function setVowelTopic(topic) {
+            document.querySelectorAll('.vowel-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById(`vowel-panel-${topic}`).classList.remove('hidden');
+            document.querySelectorAll('.vowel-tab').forEach(button => {
+                button.className = 'vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50';
+            });
+            document.getElementById(`vowel-tab-${topic}`).className = 'vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white';
+            if (topic === 'practice' && !vowelCurrentQuestion) nextVowelQuestion();
+        }
+
+        function selectVowelMagicPair(index) {
+            vowelMagicIndex = index;
+            vowelMagicActive = false;
+            vowelMagicPairs.forEach((_, pairIndex) => {
+                const button = document.getElementById(`vowel-magic-pair-${pairIndex}`);
+                button.className = `px-3 py-2 rounded-xl text-sm font-bold ${pairIndex === index ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white hover:bg-white/25'}`;
+            });
+            updateVowelMagicDisplay();
+            speakVowelMagicWord();
+        }
+
+        function toggleVowelMagic() {
+            vowelMagicActive = !vowelMagicActive;
+            updateVowelMagicDisplay();
+            speakVowelMagicWord();
+        }
+
+        function updateVowelMagicDisplay() {
+            const pair = vowelMagicPairs[vowelMagicIndex];
+            const active = vowelMagicActive;
+            document.getElementById('vowel-magic-word').textContent = active ? pair.magic : pair.base;
+            document.getElementById('vowel-magic-emoji').textContent = active ? pair.magicEmoji : pair.baseEmoji;
+            document.getElementById('vowel-magic-meaning').textContent = active ? pair.magicHe : pair.baseHe;
+            document.getElementById('vowel-magic-note').textContent = `תנועת ${pair.vowel} ${active ? 'ארוכה' : 'קצרה'}`;
+            document.getElementById('vowel-magic-toggle').textContent = active ? '↩️ הסירו את ה-E' : '🪄 הוסיפו Magic E';
+        }
+
+        function speakVowelMagicWord() {
+            const pair = vowelMagicPairs[vowelMagicIndex];
+            speakWord(vowelMagicActive ? pair.magic : pair.base);
+        }
+
+        function nextVowelQuestion() {
+            vowelQuestionAnswered = false;
+            const mode = document.getElementById('vowel-quiz-mode').value;
+            let pool = mode === 'all' ? vowelQuestionBank : vowelQuestionBank.filter(question => question.type === mode);
+            if (pool.length > 1) pool = pool.filter(question => question !== vowelLastQuestion);
+            vowelCurrentQuestion = pool[Math.floor(Math.random() * pool.length)];
+            vowelLastQuestion = vowelCurrentQuestion;
+            document.getElementById('vowel-quiz-feedback').classList.add('hidden');
+            document.getElementById('vowel-quiz-badge').textContent = vowelCurrentQuestion.badge;
+            document.getElementById('vowel-quiz-prompt').textContent = vowelCurrentQuestion.prompt;
+            document.getElementById('vowel-quiz-emoji').textContent = vowelCurrentQuestion.emoji;
+            document.getElementById('vowel-quiz-word').innerHTML = vowelCurrentQuestion.display;
+            document.getElementById('vowel-quiz-hint').textContent = vowelCurrentQuestion.hint;
+            const options = [...vowelCurrentQuestion.options].sort(() => Math.random() - 0.5);
+            document.getElementById('vowel-quiz-options').innerHTML = options.map(option => `
+                <button onclick="answerVowelQuestion('${option.id}', this)" class="vowel-option px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 font-bold text-slate-800">${option.label}</button>
+            `).join('');
+            setTimeout(speakVowelQuestion, 200);
+        }
+
+        function speakVowelQuestion() {
+            if (vowelCurrentQuestion) speakWord(vowelCurrentQuestion.word);
+        }
+
+        function answerVowelQuestion(selected, button) {
+            if (vowelQuestionAnswered) return;
+            vowelQuestionAnswered = true;
+            const correct = selected === vowelCurrentQuestion.answer;
+            document.querySelectorAll('.vowel-option').forEach(option => { option.disabled = true; });
+            const feedback = document.getElementById('vowel-quiz-feedback');
+            if (correct) {
+                vowelScore += 10 + vowelStreak * 2;
+                vowelStreak++;
+                button.className = 'vowel-option px-4 py-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-900 font-extrabold';
+                feedback.className = 'mt-5 p-4 rounded-2xl text-right border-2 border-emerald-200 bg-emerald-50 text-emerald-900';
+                feedback.innerHTML = `<strong>🎉 מצוין! תשובה נכונה.</strong><p class="mt-1">${vowelCurrentQuestion.explanation}</p>`;
+            } else {
+                vowelStreak = 0;
+                button.className = 'vowel-option px-4 py-3 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-900 font-extrabold';
+                feedback.className = 'mt-5 p-4 rounded-2xl text-right border-2 border-rose-200 bg-rose-50 text-rose-900';
+                feedback.innerHTML = `<strong>💡 כמעט! התשובה הנכונה: ${vowelCurrentQuestion.answer}.</strong><p class="mt-1">${vowelCurrentQuestion.explanation}</p>`;
+            }
+            feedback.innerHTML += '<button onclick="nextVowelQuestion()" class="mt-3 px-5 py-2 bg-slate-900 text-white font-bold rounded-xl">לשאלה הבאה ←</button>';
+            feedback.classList.remove('hidden');
+            document.getElementById('vowel-score').textContent = vowelScore;
+            document.getElementById('vowel-streak').textContent = vowelStreak;
         }
     </script>
 </body>
