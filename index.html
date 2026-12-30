@@ -136,6 +136,11 @@
                     <span>בחירה מרובה (4 אפשרויות)</span>
                 </button>
             </div>
+            <div id="category-game-panel" class="hidden flex flex-wrap justify-center gap-2" aria-label="משחק לפי קטגוריה">
+                <button onclick="switchCategory('all')" id="category-btn-all"
+                    class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-white">כל הקטגוריות</button>
+                <div id="category-game-buttons" class="flex flex-wrap justify-center gap-2"></div>
+            </div>
 
             <!-- Empty Word Bank Warning -->
             <div id="empty-warning" class="hidden glass-panel rounded-3xl p-8 text-center max-w-lg mx-auto shadow-xl">
@@ -570,25 +575,68 @@
         ];
 
         let wordBank = [];
-        let stars = 0;
-        let streak = 0;
+        let stars = Number(localStorage.getItem('english_app_stars')) || 0;
+        let streak = Number(localStorage.getItem('english_app_streak')) || 0;
         
         let currentMode = 'game'; // 'game' | 'admin'
         let currentSubmode = 'type'; // 'type' | 'choice'
+        let currentCategory = 'all';
 
         let currentQuestionWord = null;
         let choiceOptions = [];
+        let wordBankChannel = null;
 
         // Admin Security State
         let adminPassword = localStorage.getItem('english_app_admin_pass') || '1234';
         let isAdminAuthenticated = false;
         let confirmCallback = null;
 
+        const CATEGORY_DEFINITIONS = [
+            {
+                id: 'colors',
+                label: 'צבעים',
+                icon: '🎨',
+                words: ['red','blue','green','yellow','orange','purple','pink','black','white','brown','grey','gray','אדום','כחול','ירוק','צהוב','כתום','סגול','ורוד','שחור','לבן','חום','אפור']
+            },
+            {
+                id: 'animals',
+                label: 'חיות',
+                icon: '🐾',
+                words: ['cat','dog','bird','fish','cow','horse','lion','tiger','bear','rabbit','duck','monkey','חתול','כלב','ציפור','דג','פרה','סוס','אריה','נמר','דוב','ארנב','ברווז','קוף']
+            },
+            {
+                id: 'family',
+                label: 'משפחה',
+                icon: '👨‍👩‍👧',
+                words: ['mother','father','family','sister','brother','baby','grandmother','grandfather','friend','אמא','אבא','משפחה','אחות','אח','תינוק','סבתא','סבא','חבר','חברה']
+            },
+            {
+                id: 'food',
+                label: 'אוכל',
+                icon: '🍎',
+                words: ['apple','banana','bread','milk','cheese','egg','pizza','rice','cake','water','juice','chicken','תפוח','בננה','לחם','חלב','גבינה','ביצה','פיצה','אורז','עוגה','מים','מיץ','עוף']
+            },
+            {
+                id: 'school',
+                label: 'בית ספר',
+                icon: '🏫',
+                words: ['school','book','pen','pencil','desk','teacher','student','ruler','bag','class','בית ספר','ספר','עט','עיפרון','שולחן','מורה','תלמיד','סרגל','תיק','כיתה']
+            },
+            {
+                id: 'nature',
+                label: 'טבע',
+                icon: '🌿',
+                words: ['sun','star','moon','rain','snow','water','tree','flower','grass','sky','cloud','שמש','כוכב','ירח','גשם','שלג','מים','עץ','פרח','דשא','שמיים','ענן']
+            }
+        ];
+
         // ================= AUDIO SYNTHESIZER =================
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = AudioContextClass ? new AudioContextClass() : null;
         
         function playTone(freq, type = 'sine', duration = 0.2) {
             try {
+                if (!audioCtx) return;
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -624,7 +672,15 @@
                 window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
                 utterance.lang = 'en-US';
-                utterance.rate = 0.85; // Slightly slower for primary kids
+                utterance.rate = 0.72;
+                utterance.pitch = 1.08;
+                utterance.volume = 1;
+                const voices = window.speechSynthesis.getVoices();
+                const preferredVoice = voices.find(voice =>
+                    voice.lang === 'en-US' && /Google|Microsoft|Natural|Samantha|Zira|Jenny/i.test(voice.name)
+                ) || voices.find(voice => voice.lang?.toLowerCase().startsWith('en-us'))
+                    || voices.find(voice => voice.lang?.toLowerCase().startsWith('en'));
+                if (preferredVoice) utterance.voice = preferredVoice;
                 window.speechSynthesis.speak(utterance);
             }
         }
@@ -633,6 +689,8 @@
         window.onload = function() {
             loadWordBank();
             renderAdminTable();
+            updateStats();
+            refreshCategoryGameUI();
             startNewQuestion();
             initVowelLearning();
         };
@@ -641,7 +699,8 @@
             const stored = localStorage.getItem('english_app_words');
             if (stored) {
                 try {
-                    wordBank = JSON.parse(stored);
+                    const parsed = JSON.parse(stored);
+                    wordBank = Array.isArray(parsed) ? normalizeWordBank(parsed) : [...DEFAULT_WORDS];
                 } catch(e) {
                     wordBank = [...DEFAULT_WORDS];
                 }
@@ -649,10 +708,136 @@
                 wordBank = [...DEFAULT_WORDS];
                 saveWordBank();
             }
+            setupWordBankSync();
         }
 
         function saveWordBank() {
+            wordBank = normalizeWordBank(wordBank);
             localStorage.setItem('english_app_words', JSON.stringify(wordBank));
+            refreshCategoryGameUI();
+            if (wordBankChannel) {
+                wordBankChannel.postMessage({ type: 'wordBankChanged', words: wordBank });
+            }
+        }
+
+        function normalizeWordBank(words) {
+            const unique = new Map();
+            words.forEach(word => {
+                if (!word || typeof word.en !== 'string' || typeof word.he !== 'string') return;
+                const en = word.en.trim();
+                const he = word.he.trim();
+                if (en && he) unique.set(en.toLowerCase(), { en, he });
+            });
+            return Array.from(unique.values());
+        }
+
+        function getCategoryMatches(categoryId) {
+            const category = CATEGORY_DEFINITIONS.find(item => item.id === categoryId);
+            if (!category) return [];
+            return wordBank.filter(word =>
+                category.words.some(keyword => {
+                    const needle = keyword.toLowerCase();
+                    return word.en.toLowerCase() === needle ||
+                        word.he.toLowerCase().includes(needle);
+                })
+            );
+        }
+
+        function getDetectedCategories() {
+            return CATEGORY_DEFINITIONS
+                .map(category => ({ ...category, matches: getCategoryMatches(category.id) }))
+                .filter(category => category.matches.length >= 6);
+        }
+
+        function refreshCategoryGameUI() {
+            const panel = document.getElementById('category-game-panel');
+            const container = document.getElementById('category-game-buttons');
+            if (!panel || !container) return;
+
+            const categories = getDetectedCategories();
+            if (categories.length === 0) {
+                panel.classList.add('hidden');
+                currentCategory = 'all';
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            container.innerHTML = categories.map(category => `
+                <button onclick="switchCategory('${category.id}')" id="category-btn-${category.id}"
+                    class="px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300">
+                    ${category.icon} ${category.label} (${category.matches.length})
+                </button>
+            `).join('');
+            switchCategory(currentCategory, false);
+        }
+
+        function switchCategory(categoryId, startQuestion = true) {
+            const detected = getDetectedCategories();
+            if (categoryId !== 'all' && !detected.some(category => category.id === categoryId)) {
+                categoryId = 'all';
+            }
+            currentCategory = categoryId;
+
+            document.getElementById('category-btn-all').className =
+                categoryId === 'all'
+                    ? 'px-4 py-2 rounded-xl font-bold text-sm bg-slate-800 text-white'
+                    : 'px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200';
+
+            detected.forEach(category => {
+                const button = document.getElementById(`category-btn-${category.id}`);
+                if (!button) return;
+                button.className = categoryId === category.id
+                    ? 'px-4 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm'
+                    : 'px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300';
+            });
+
+            if (startQuestion) startNewQuestion();
+        }
+
+        function getActiveWordPool() {
+            if (currentCategory === 'all') return wordBank;
+            const categoryWords = getCategoryMatches(currentCategory);
+            return categoryWords.length >= 6 ? categoryWords : wordBank;
+        }
+
+        function setupWordBankSync() {
+            window.addEventListener('storage', event => {
+                if (event.key === 'english_app_words') {
+                    applySharedWordBank(event.newValue);
+                } else if (event.key === 'english_app_stars' || event.key === 'english_app_streak') {
+                    stars = Number(localStorage.getItem('english_app_stars')) || 0;
+                    streak = Number(localStorage.getItem('english_app_streak')) || 0;
+                    updateStats(false);
+                }
+            });
+
+            if ('BroadcastChannel' in window) {
+                wordBankChannel = new BroadcastChannel('english_app_word_bank');
+                wordBankChannel.addEventListener('message', event => {
+                    if (event.data && event.data.type === 'wordBankChanged') {
+                        applySharedWordBank(event.data.words);
+                    } else if (event.data && event.data.type === 'statsChanged') {
+                        stars = event.data.stars;
+                        streak = event.data.streak;
+                        updateStats(false);
+                    }
+                });
+            }
+        }
+
+        function applySharedWordBank(value) {
+            let nextWords;
+            try {
+                nextWords = Array.isArray(value) ? value : JSON.parse(value);
+            } catch(e) {
+                return;
+            }
+            if (!Array.isArray(nextWords)) return;
+
+            wordBank = normalizeWordBank(nextWords);
+            renderAdminTable();
+            refreshCategoryGameUI();
+            if (currentMode === 'game') startNewQuestion();
         }
 
         function showNotification(msg, icon = 'ℹ️') {
@@ -826,6 +1011,7 @@
             const containerEl = document.getElementById('game-container');
             const feedbackEl = document.getElementById('feedback-banner');
             feedbackEl.classList.add('hidden');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
             if (!wordBank || wordBank.length === 0) {
                 warningEl.classList.remove('hidden');
@@ -836,9 +1022,15 @@
                 containerEl.classList.remove('hidden');
             }
 
-            // Pick random word
-            const randIndex = Math.floor(Math.random() * wordBank.length);
-            currentQuestionWord = wordBank[randIndex];
+            // Pick random word from the selected category or the full word bank
+            const activePool = getActiveWordPool();
+            if (activePool.length === 0) {
+                warningEl.classList.remove('hidden');
+                containerEl.classList.add('hidden');
+                return;
+            }
+            const randIndex = Math.floor(Math.random() * activePool.length);
+            currentQuestionWord = activePool[randIndex];
 
             // Set UI English word
             document.getElementById('current-word-en').innerText = currentQuestionWord.en;
@@ -846,11 +1038,6 @@
             // Reset Input
             document.getElementById('type-input').value = "";
             document.getElementById('type-input').focus();
-
-            // Auto pronounce word on load (with slight delay for smoother transition)
-            setTimeout(() => {
-                if (currentMode === 'game') speakWord(currentQuestionWord.en);
-            }, 300);
 
             // Setup Multiple Choice if active
             setupMultipleChoiceOptions();
@@ -864,7 +1051,8 @@
 
             // Gather options
             let options = [currentQuestionWord.he];
-            let otherWords = wordBank.filter(w => w.he !== currentQuestionWord.he);
+            const activePool = getActiveWordPool();
+            let otherWords = activePool.filter(w => w.he !== currentQuestionWord.he);
             
             // Shuffle & pick 3 wrong options
             otherWords.sort(() => 0.5 - Math.random());
@@ -964,9 +1152,15 @@
             fb.classList.remove('hidden');
         }
 
-        function updateStats() {
+        function updateStats(save = true) {
             document.getElementById('star-count').innerText = stars;
             document.getElementById('streak-count').innerText = streak;
+            if (!save) return;
+            localStorage.setItem('english_app_stars', String(stars));
+            localStorage.setItem('english_app_streak', String(streak));
+            if (wordBankChannel) {
+                wordBankChannel.postMessage({ type: 'statsChanged', stars, streak });
+            }
         }
 
         // ================= ADMIN & EXCEL MANAGEMENT =================
@@ -995,24 +1189,34 @@
                 tr.className = "hover:bg-slate-50 transition";
                 tr.innerHTML = `
                     <td class="p-3 text-slate-400 font-bold">${index + 1}</td>
-                    <td class="p-3 font-bold text-sky-700" dir="ltr text-right">${escapeHtml(item.en)}</td>
-                    <td class="p-3 font-semibold text-slate-800">${escapeHtml(item.he)}</td>
-                    <td class="p-3 text-center">
-                        <button onclick="speakWord('${escapeHtml(item.en)}')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-sky-100 text-sky-600 flex items-center justify-center mx-auto transition">
-                            <i class="fa-solid fa-volume-high text-xs"></i>
-                        </button>
-                    </td>
-                    <td class="p-3 text-center">
-                        <div class="flex items-center justify-center gap-2">
-                            <button onclick="openEditModal(${originalIndex})" class="w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center transition" title="ערוך">
-                                <i class="fa-solid fa-pen text-xs"></i>
-                            </button>
-                            <button onclick="deleteWord(${originalIndex})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition" title="מחק">
-                                <i class="fa-solid fa-trash text-xs"></i>
-                            </button>
-                        </div>
-                    </td>
+                    <td class="p-3 font-bold text-sky-700" dir="ltr"></td>
+                    <td class="p-3 font-semibold text-slate-800"></td>
+                    <td class="p-3 text-center"></td>
+                    <td class="p-3 text-center"></td>
                 `;
+                tr.children[1].textContent = item.en;
+                tr.children[2].textContent = item.he;
+
+                const speakButton = document.createElement('button');
+                speakButton.className = "w-8 h-8 rounded-full bg-slate-100 hover:bg-sky-100 text-sky-600 flex items-center justify-center mx-auto transition";
+                speakButton.innerHTML = '<i class="fa-solid fa-volume-high text-xs"></i>';
+                speakButton.onclick = () => speakWord(item.en);
+                tr.children[3].appendChild(speakButton);
+
+                const actions = document.createElement('div');
+                actions.className = "flex items-center justify-center gap-2";
+                const editButton = document.createElement('button');
+                editButton.className = "w-8 h-8 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-600 flex items-center justify-center transition";
+                editButton.title = "ערוך";
+                editButton.innerHTML = '<i class="fa-solid fa-pen text-xs"></i>';
+                editButton.onclick = () => openEditModal(originalIndex);
+                const deleteButton = document.createElement('button');
+                deleteButton.className = "w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition";
+                deleteButton.title = "מחק";
+                deleteButton.innerHTML = '<i class="fa-solid fa-trash text-xs"></i>';
+                deleteButton.onclick = () => deleteWord(originalIndex);
+                actions.append(editButton, deleteButton);
+                tr.children[4].appendChild(actions);
                 tbody.appendChild(tr);
             });
         }
@@ -1026,7 +1230,13 @@
             const he = heInput.value.trim();
 
             if (en && he) {
-                wordBank.unshift({ en, he });
+                const existingIndex = wordBank.findIndex(word => word.en.toLowerCase() === en.toLowerCase());
+                if (existingIndex >= 0) {
+                    wordBank[existingIndex] = { en, he };
+                    showNotification("המילה עודכנה במאגר!", "✏️");
+                } else {
+                    wordBank.unshift({ en, he });
+                }
                 saveWordBank();
                 renderAdminTable();
 
@@ -1305,7 +1515,6 @@
             document.getElementById('vowel-quiz-options').innerHTML = options.map(option => `
                 <button onclick="answerVowelQuestion('${option.id}', this)" class="vowel-option px-4 py-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 font-bold text-slate-800">${option.label}</button>
             `).join('');
-            setTimeout(speakVowelQuestion, 200);
         }
 
         function speakVowelQuestion() {
