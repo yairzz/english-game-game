@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>אנגלית בכיף 🌟 - לימוד אנגלית לכיתה ג'</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -134,6 +137,11 @@
                     class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
                     <i class="fa-solid fa-list-check"></i>
                     <span>בחירה מרובה (4 אפשרויות)</span>
+                </button>
+                <button id="submode-category-btn" onclick="switchGameSubmode('category')"
+                    class="hidden flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>משחק קטגוריה</span>
                 </button>
             </div>
             <div id="category-game-panel" class="hidden flex flex-wrap justify-center gap-2" aria-label="משחק לפי קטגוריה">
@@ -752,16 +760,19 @@
         function refreshCategoryGameUI() {
             const panel = document.getElementById('category-game-panel');
             const container = document.getElementById('category-game-buttons');
+            const categorySubmodeButton = document.getElementById('submode-category-btn');
             if (!panel || !container) return;
 
             const categories = getDetectedCategories();
             if (categories.length === 0) {
                 panel.classList.add('hidden');
+                if (categorySubmodeButton) categorySubmodeButton.classList.add('hidden');
                 currentCategory = 'all';
                 return;
             }
 
             panel.classList.remove('hidden');
+            if (categorySubmodeButton) categorySubmodeButton.classList.remove('hidden');
             container.innerHTML = categories.map(category => `
                 <button onclick="switchCategory('${category.id}')" id="category-btn-${category.id}"
                     class="px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-700 border border-slate-200 hover:border-indigo-300">
@@ -987,6 +998,7 @@
             currentSubmode = submode;
             const typeBtn = document.getElementById('submode-type-btn');
             const choiceBtn = document.getElementById('submode-choice-btn');
+            const categoryBtn = document.getElementById('submode-category-btn');
             const typeView = document.getElementById('game-type-view');
             const choiceView = document.getElementById('game-choice-view');
 
@@ -995,11 +1007,23 @@
                 choiceView.classList.add('hidden');
                 typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
                 choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
-            } else {
+                categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+            } else if (submode === 'choice') {
                 typeView.classList.add('hidden');
                 choiceView.classList.remove('hidden');
                 choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
                 typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+            } else {
+                typeView.classList.add('hidden');
+                choiceView.classList.remove('hidden');
+                categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
+                typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                if (currentCategory === 'all') {
+                    const category = getDetectedCategories()[0];
+                    if (category) currentCategory = category.id;
+                }
             }
 
             startNewQuestion();
