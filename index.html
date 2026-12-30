@@ -229,6 +229,7 @@
                 <button onclick="setVowelTopic('short-long')" id="vowel-tab-short-long" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">קצרה וארוכה</button>
                 <button onclick="setVowelTopic('magic-e')" id="vowel-tab-magic-e" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">קסם ה-Magic E 🪄</button>
                 <button onclick="setVowelTopic('teams')" id="vowel-tab-teams" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">צמדי תנועות</button>
+                <button onclick="setVowelTopic('digraphs')" id="vowel-tab-digraphs" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">צירופי אותיות 🔤</button>
                 <button onclick="setVowelTopic('practice')" id="vowel-tab-practice" class="vowel-tab px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-indigo-50">משחק תרגול 🎮</button>
             </nav>
 
@@ -318,6 +319,22 @@
                 <div id="vowel-teams-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
+            <div id="vowel-panel-digraphs" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <h3 class="text-2xl font-black mb-2">כששתי אותיות יוצרים צליל אחד 🔊</h3>
+                    <p class="text-slate-600">באנגלית שתי אותיות שלפעמים עיצורים יחד ויוצרות צליל חדש. קוראים אותן יחד ולא כמו כל אות בנפרד.</p>
+                </div>
+                <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5 mb-5 text-right">
+                    <h4 class="font-extrabold text-indigo-900 mb-2">איך לומדים צירוף חדש?</h4>
+                    <ol class="list-decimal pr-5 space-y-1.5 text-sm text-indigo-950">
+                        <li>חפשו שתי אותיות שכתובות זו ליד זו.</li>
+                        <li>נסו את הצליל של הצירוף כולו — למשל: <span class="vowel-en font-bold">sh</span> נשמע קרוב לשי״ן.</li>
+                        <li>קראו דוגמה והקשיבו לה, כי חלק מהצירופים יכולים להישמע בכמה דרכים.</li>
+                    </ol>
+                </div>
+                <div id="vowel-digraphs-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
             <div id="vowel-panel-practice" class="vowel-panel hidden glass-panel rounded-3xl p-6 md:p-8 shadow-xl text-center">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <h3 class="text-2xl font-black">משחק תרגול 🎮</h3>
@@ -329,7 +346,7 @@
                 </div>
                 <label for="vowel-quiz-mode" class="font-bold text-sm text-slate-600">סוג שאלות: </label>
                 <select id="vowel-quiz-mode" onchange="nextVowelQuestion()" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 font-bold text-indigo-700">
-                    <option value="all">הכל מעורבב</option><option value="short-long">קצרה או ארוכה?</option><option value="magic-e">אתגר Magic E</option><option value="sound-match">זיהוי צליל</option>
+                    <option value="all">הכל מעורבב</option><option value="short-long">קצרה או ארוכה?</option><option value="magic-e">אתגר Magic E</option><option value="sound-match">זיהוי צליל</option><option value="digraph">צירופי אותיות</option>
                 </select>
                 <div class="max-w-md mx-auto bg-slate-50 border-2 border-slate-100 rounded-3xl p-6 my-5">
                     <span id="vowel-quiz-badge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">הקשיבו וזהו</span>
@@ -1425,6 +1442,17 @@
             { team: 'oi / oy', sound: 'צליל "אוֹי"', examples: [{ word: 'coin', meaning: 'מטבע 🪙' }, { word: 'boy', meaning: 'ילד 👦' }] }
         ];
 
+        const vowelDigraphs = [
+            { team: 'sh', sound: 'צליל שי״ן: "ש"', examples: [{ word: 'ship', meaning: 'ספינה 🚢' }, { word: 'fish', meaning: 'דג 🐟' }] },
+            { team: 'ch', sound: 'צליל "צ׳" כמו צ׳', examples: [{ word: 'chair', meaning: 'כיסא 🪑' }, { word: 'cheese', meaning: 'גבינה 🧀' }] },
+            { team: 'th', sound: 'יש שתי אפשרויות באנגלית', examples: [{ word: 'this', meaning: 'זה 👈' }, { word: 'three', meaning: 'שלוש 3️⃣' }] },
+            { team: 'ph', sound: 'לעיתים נשמע כמו פ׳', examples: [{ word: 'phone', meaning: 'טלפון ☎️' }, { word: 'elephant', meaning: 'פיל 🐘' }] },
+            { team: 'wh', sound: 'באנגלית אמריקאית מקובל לעיתים כמו /w/', examples: [{ word: 'white', meaning: 'לבן ⬜' }, { word: 'when', meaning: 'מתי ❓' }] },
+            { team: 'ng', sound: 'צליל ״נג״ בלי d בסוף', examples: [{ word: 'sing', meaning: 'לשיר 🎵' }, { word: 'ring', meaning: 'טבעת 💍' }] },
+            { team: 'tch', sound: 'צליל צ׳ כמו ch', examples: [{ word: 'catch', meaning: 'לתפוס 🧤' }, { word: 'kitchen', meaning: 'מטבח 🍳' }] },
+            { team: 'tz / ts', sound: 'צירוף של t ו-z או s יכול לייצר צליל "צ" בסוף מילים', examples: [{ word: 'pizza', meaning: 'פיצה 🍕' }, { word: 'cats', meaning: 'חתולים 🐈' }] }
+        ];
+
         const vowelQuestionBank = [
             { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'cat', display: 'c<span class="text-rose-500 underline decoration-4">a</span>t', emoji: '🐱', hint: '(חתול)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'short', explanation: 'ב-cat האות A מייצגת תנועה קצרה.' },
             { type: 'short-long', badge: 'קצרה או ארוכה? 🎧', prompt: 'הקשיבו למילה: האם התנועה קצרה או ארוכה?', word: 'bike', display: 'b<span class="text-emerald-500 underline decoration-4">i</span>ke', emoji: '🚲', hint: '(אופניים)', options: [{ id: 'short', label: '⚡ תנועה קצרה' }, { id: 'long', label: '🎶 תנועה ארוכה' }], answer: 'long', explanation: 'ב-bike ה-i נשמעת כמו שם האות I; ה-e הסופית שקטה.' },
@@ -1436,7 +1464,11 @@
             { type: 'magic-e', badge: 'אתגר ה-Magic E 🪄', prompt: 'איזו מילה שמעתם?', word: 'cube', display: '❓ 🎧 ❓', emoji: '🧊', hint: '(קובייה)', options: [{ id: 'cub', label: 'cub (U קצרה)' }, { id: 'cube', label: 'cube (עם Magic E)' }], answer: 'cube', explanation: 'ב-cube האות U נשמעת ארוכה וה-e הסופית שקטה.' },
             { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'איזו אות תנועה חסרה במילה ששמעתם?', word: 'bed', display: 'b<span class="text-indigo-600">_</span>d', emoji: '🛏️', hint: '(מיטה)', options: [{ id: 'e', label: 'e (צליל קצר)' }, { id: 'a', label: 'a (צליל קצר)' }], answer: 'e', explanation: 'המילה bed נכתבת עם האות e.' },
             { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה rain, איזה צליל יוצר הצמד ai?', word: 'rain', display: 'r<span class="text-indigo-600 underline decoration-4">ai</span>n', emoji: '🌧️', hint: '(גשם)', options: [{ id: 'long-a', label: 'צליל A ארוכה ("אֵיי")' }, { id: 'long-i', label: 'צליל I ארוכה ("אַיי")' }], answer: 'long-a', explanation: 'ב-rain הצירוף ai מייצג צליל A ארוכה.' },
-            { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה boat, איזו תנועה עושה את הדיבור?', word: 'boat', display: 'b<span class="text-sky-600 underline decoration-4">oa</span>t', emoji: '⛵', hint: '(סירה)', options: [{ id: 'o', label: 'האות O (צליל ארוך)' }, { id: 'a', label: 'האות A (צליל קצר)' }], answer: 'o', explanation: 'ב-boat האות o היא הראשונה בצמד oa.' }
+            { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה boat, איזו תנועה עושה את הדיבור?', word: 'boat', display: 'b<span class="text-sky-600 underline decoration-4">oa</span>t', emoji: '⛵', hint: '(סירה)', options: [{ id: 'o', label: 'האות O (צליל ארוך)' }, { id: 'a', label: 'האות A (צליל קצר)' }], answer: 'o', explanation: 'ב-boat האות o היא הראשונה בצמד oa.' },
+            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צליל יוצרת המילה ship?', word: 'ship', display: '<span class="text-indigo-600 underline decoration-4">sh</span>ip', emoji: '🚢', hint: '(ספינה)', options: [{ id: 'sh', label: 'sh — שי״ן' }, { id: 'ch', label: 'ch — צ׳' }], answer: 'sh', explanation: 'ב-ship שתי האותיות sh יוצרות יחד צליל שי״ן.' },
+            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף נמצא במילה chair?', word: 'chair', display: '<span class="text-indigo-600 underline decoration-4">ch</span>air', emoji: '🪑', hint: '(כיסא)', options: [{ id: 'ch', label: 'ch — צ׳' }, { id: 'sh', label: 'sh — שי״ן' }], answer: 'ch', explanation: 'ב-chair האותיות ch יוצרות צליל צ׳.' },
+            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף נשמע בשתי המילים this ו-thick?', word: 'this', display: '<span class="text-indigo-600 underline decoration-4">th</span>is', emoji: '👈', hint: '(זה)', options: [{ id: 'th', label: 'th — צליל אנגלי של th' }, { id: 'ph', label: 'ph — פ׳' }], answer: 'th', explanation: 'האיות th יכול לייצג שני צלילים קרובים באנגלית: למשל ב-this וב-three.' },
+            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף משתמשים במילה phone?', word: 'phone', display: '<span class="text-indigo-600 underline decoration-4">ph</span>one', emoji: '☎️', hint: '(טלפון)', options: [{ id: 'ph', label: 'ph — בדרך כלל פ׳' }, { id: 'wh', label: 'wh — וו' }], answer: 'ph', explanation: 'ב-phone הצירוף ph נשמע לרוב כמו פ׳.' }
         ];
 
         let vowelMagicIndex = 0;
@@ -1473,6 +1505,17 @@
                     <div class="space-y-2">${team.examples.map(example => `
                         <button onclick="speakWord('${example.word}')" class="w-full flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-sm hover:border-indigo-300">
                             <span class="text-slate-700">${example.meaning}</span><span class="vowel-en font-extrabold text-indigo-700">${example.word} 🔊</span>
+                        </button>
+                    `).join('')}</div>
+                </div>
+            `).join('');
+            document.getElementById('vowel-digraphs-grid').innerHTML = vowelDigraphs.map(team => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <span class="vowel-en text-2xl font-black text-fuchsia-700 bg-fuchsia-100 px-3 py-1 rounded-xl">${team.team}</span>
+                    <p class="text-sm font-bold text-slate-700 mt-2 mb-3">${team.sound}</p>
+                    <div class="space-y-2">${team.examples.map(example => `
+                        <button onclick="speakWord('${example.word}')" class="w-full flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200 text-sm hover:border-fuchsia-300">
+                            <span class="text-slate-700">${example.meaning}</span><span class="vowel-en font-extrabold text-fuchsia-700">${example.word} 🔊</span>
                         </button>
                     `).join('')}</div>
                 </div>
