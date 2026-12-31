@@ -1548,12 +1548,13 @@
         const vowelDigraphs = [
             { team: 'sh', sound: 'צליל שי״ן: "ש"', examples: [{ word: 'ship', meaning: 'ספינה 🚢' }, { word: 'fish', meaning: 'דג 🐟' }] },
             { team: 'ch', sound: 'צליל "צ׳" כמו צ׳', examples: [{ word: 'chair', meaning: 'כיסא 🪑' }, { word: 'cheese', meaning: 'גבינה 🧀' }] },
-            { team: 'th', sound: 'יש שתי אפשרויות באנגלית', examples: [{ word: 'this', meaning: 'זה 👈' }, { word: 'three', meaning: 'שלוש 3️⃣' }] },
+            { team: 'th', sound: 'מציבים את קצה הלשון בין השיניים: ב-this/that יש קול ("ð"); ב-thin/three אין קול ("θ")', examples: [{ word: 'this', meaning: 'זה — עם קול 👈' }, { word: 'three', meaning: 'שלוש — בלי קול 3️⃣' }] },
             { team: 'ph', sound: 'לעיתים נשמע כמו פ׳', examples: [{ word: 'phone', meaning: 'טלפון ☎️' }, { word: 'elephant', meaning: 'פיל 🐘' }] },
-            { team: 'wh', sound: 'באנגלית אמריקאית מקובל לעיתים כמו /w/', examples: [{ word: 'white', meaning: 'לבן ⬜' }, { word: 'when', meaning: 'מתי ❓' }] },
+            { team: 'wh', sound: 'במרבית האנגלית המודרנית נשמע כמו /w/ ב-white ו-where; במבטאים מסוימים נשמע גם /hw/, ולכן ההגייה משתנה', examples: [{ word: 'white', meaning: 'לבן ⬜' }, { word: 'where', meaning: 'היכן 📍' }] },
             { team: 'ng', sound: 'צליל ״נג״ בלי d בסוף', examples: [{ word: 'sing', meaning: 'לשיר 🎵' }, { word: 'ring', meaning: 'טבעת 💍' }] },
             { team: 'tch', sound: 'צליל צ׳ כמו ch', examples: [{ word: 'catch', meaning: 'לתפוס 🧤' }, { word: 'kitchen', meaning: 'מטבח 🍳' }] },
-            { team: 'tz / ts', sound: 'צירוף של t ו-z או s יכול לייצר צליל "צ" בסוף מילים', examples: [{ word: 'pizza', meaning: 'פיצה 🍕' }, { word: 'cats', meaning: 'חתולים 🐈' }] }
+            { team: 'ts', sound: 'בסוף מילים רבות האותיות t+s נשמעות יחד כ-"צ": /ts/ ב-cats וב-bats', examples: [{ word: 'cats', meaning: 'חתולים 🐈' }, { word: 'bats', meaning: 'עטלפים 🦇' }] },
+            { team: 'tz', sound: 'במילים מושאלות מהגרמנית /ts/ יכול להופיע כסדרות t-z, למשל ב-waltz וב-pretzel', examples: [{ word: 'waltz', meaning: 'ריקוד ואלס 💃' }, { word: 'pretzel', meaning: 'בייגלה פרעצל 🥨' }] }
         ];
 
         const vowelQuestionBank = [
@@ -1570,7 +1571,7 @@
             { type: 'sound-match', badge: 'זיהוי צליל התנועה 🔍', prompt: 'במילה boat, איזו תנועה עושה את הדיבור?', word: 'boat', display: 'b<span class="text-sky-600 underline decoration-4">oa</span>t', emoji: '⛵', hint: '(סירה)', options: [{ id: 'o', label: 'האות O (צליל ארוך)' }, { id: 'a', label: 'האות A (צליל קצר)' }], answer: 'o', explanation: 'ב-boat האות o היא הראשונה בצמד oa.' },
             { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צליל יוצרת המילה ship?', word: 'ship', display: '<span class="text-indigo-600 underline decoration-4">sh</span>ip', emoji: '🚢', hint: '(ספינה)', options: [{ id: 'sh', label: 'sh — שי״ן' }, { id: 'ch', label: 'ch — צ׳' }], answer: 'sh', explanation: 'ב-ship שתי האותיות sh יוצרות יחד צליל שי״ן.' },
             { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף נמצא במילה chair?', word: 'chair', display: '<span class="text-indigo-600 underline decoration-4">ch</span>air', emoji: '🪑', hint: '(כיסא)', options: [{ id: 'ch', label: 'ch — צ׳' }, { id: 'sh', label: 'sh — שי״ן' }], answer: 'ch', explanation: 'ב-chair האותיות ch יוצרות צליל צ׳.' },
-            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף נשמע בשתי המילים this ו-thick?', word: 'this', display: '<span class="text-indigo-600 underline decoration-4">th</span>is', emoji: '👈', hint: '(זה)', options: [{ id: 'th', label: 'th — צליל אנגלי של th' }, { id: 'ph', label: 'ph — פ׳' }], answer: 'th', explanation: 'האיות th יכול לייצג שני צלילים קרובים באנגלית: למשל ב-this וב-three.' },
+            { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף נשמע בשתי המילים this ו-thin?', word: 'this', display: '<span class="text-indigo-600 underline decoration-4">th</span>is', emoji: '👈', hint: '(זה)', options: [{ id: 'th', label: 'th — עם או בלי קול' }, { id: 'ph', label: 'ph — פ׳' }], answer: 'th', explanation: 'ב-this מציבים את הלשון בין השיניים ומבטאים th עם קול; ב-thin אותו צירוף מבוטא בלי קול.' },
             { type: 'digraph', badge: 'צירוף שתי אותיות 🔤', prompt: 'איזה צירוף משתמשים במילה phone?', word: 'phone', display: '<span class="text-indigo-600 underline decoration-4">ph</span>one', emoji: '☎️', hint: '(טלפון)', options: [{ id: 'ph', label: 'ph — בדרך כלל פ׳' }, { id: 'wh', label: 'wh — וו' }], answer: 'ph', explanation: 'ב-phone הצירוף ph נשמע לרוב כמו פ׳.' }
         ];
 
@@ -1578,6 +1579,8 @@
         let vowelMagicActive = false;
         let vowelCurrentQuestion = null;
         let vowelLastQuestion = null;
+        let vowelUsedQuestions = new Set();
+        let vowelUsedQuestionsMode = null;
         let vowelQuestionAnswered = false;
         let vowelScore = 0;
         let vowelStreak = 0;
@@ -1672,8 +1675,20 @@
             vowelQuestionAnswered = false;
             const mode = document.getElementById('vowel-quiz-mode').value;
             let pool = mode === 'all' ? vowelQuestionBank : vowelQuestionBank.filter(question => question.type === mode);
-            if (pool.length > 1) pool = pool.filter(question => question !== vowelLastQuestion);
-            vowelCurrentQuestion = pool[Math.floor(Math.random() * pool.length)];
+            if (vowelUsedQuestionsMode !== mode) {
+                vowelUsedQuestions = new Set();
+                vowelUsedQuestionsMode = mode;
+            }
+            let availablePool = pool.filter(question => !vowelUsedQuestions.has(question));
+            if (availablePool.length === 0) {
+                vowelUsedQuestions = new Set();
+                availablePool = pool;
+            }
+            if (availablePool.length > 1) {
+                availablePool = availablePool.filter(question => question !== vowelLastQuestion);
+            }
+            vowelCurrentQuestion = availablePool[Math.floor(Math.random() * availablePool.length)];
+            vowelUsedQuestions.add(vowelCurrentQuestion);
             vowelLastQuestion = vowelCurrentQuestion;
             document.getElementById('vowel-quiz-feedback').classList.add('hidden');
             document.getElementById('vowel-quiz-badge').textContent = vowelCurrentQuestion.badge;
