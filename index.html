@@ -127,7 +127,7 @@
         <section id="section-game" class="space-y-6">
             
             <!-- Game Submode Navigation -->
-            <div class="flex justify-center gap-3">
+            <div class="flex flex-wrap justify-center gap-3">
                 <button id="submode-type-btn" onclick="switchGameSubmode('type')"
                     class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200">
                     <i class="fa-solid fa-keyboard"></i>
@@ -137,6 +137,11 @@
                     class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
                     <i class="fa-solid fa-list-check"></i>
                     <span>בחירה מרובה (4 אפשרויות)</span>
+                </button>
+                <button id="submode-colors-btn" onclick="switchGameSubmode('colors')"
+                    class="flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
+                    <span class="text-lg">🎨</span>
+                    <span>משחק הצבעים</span>
                 </button>
                 <button id="submode-category-btn" onclick="switchGameSubmode('category')"
                     class="hidden flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200">
@@ -206,6 +211,12 @@
                 <!-- SUBMODE 2: Multiple Choice View -->
                 <div id="game-choice-view" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto">
                     <!-- 4 Dynamic Choice Buttons will be injected here -->
+                </div>
+
+                <!-- SUBMODE 3: Color Matching View -->
+                <div id="game-colors-view" class="hidden space-y-5">
+                    <p class="text-center text-slate-600 font-bold">איזה צבע מתאים למילה?</p>
+                    <div id="color-options" class="grid grid-cols-2 gap-4 max-w-md mx-auto"></div>
                 </div>
 
                 <!-- Feedback Message Banner -->
@@ -583,6 +594,13 @@
             { en: "Blue", he: "כחול" },
             { en: "Green", he: "ירוק" },
             { en: "Yellow", he: "צהוב" },
+            { en: "Orange", he: "כתום" },
+            { en: "Purple", he: "סגול" },
+            { en: "Pink", he: "ורוד" },
+            { en: "Black", he: "שחור" },
+            { en: "White", he: "לבן" },
+            { en: "Brown", he: "חום" },
+            { en: "Gray", he: "אפור" },
             { en: "Sun", he: "שמש" },
             { en: "Star", he: "כוכב" },
             { en: "Apple", he: "תפוח" },
@@ -604,7 +622,7 @@
         let streak = Number(localStorage.getItem('english_app_streak')) || 0;
         
         let currentMode = 'game'; // 'game' | 'admin'
-        let currentSubmode = 'type'; // 'type' | 'choice'
+        let currentSubmode = 'type'; // 'type' | 'choice' | 'colors'
         let currentCategory = 'all';
 
         let currentQuestionWord = null;
@@ -653,6 +671,20 @@
                 icon: '🌿',
                 words: ['sun','star','moon','rain','snow','water','tree','flower','grass','sky','cloud','שמש','כוכב','ירח','גשם','שלג','מים','עץ','פרח','דשא','שמיים','ענן']
             }
+        ];
+
+        const COLOR_GAME_WORDS = [
+            { en: 'Red', he: 'אדום', hex: '#ef4444' },
+            { en: 'Blue', he: 'כחול', hex: '#3b82f6' },
+            { en: 'Green', he: 'ירוק', hex: '#22c55e' },
+            { en: 'Yellow', he: 'צהוב', hex: '#facc15' },
+            { en: 'Orange', he: 'כתום', hex: '#f97316' },
+            { en: 'Purple', he: 'סגול', hex: '#a855f7' },
+            { en: 'Pink', he: 'ורוד', hex: '#ec4899' },
+            { en: 'Black', he: 'שחור', hex: '#1f2937' },
+            { en: 'White', he: 'לבן', hex: '#ffffff' },
+            { en: 'Brown', he: 'חום', hex: '#92400e' },
+            { en: 'Gray', he: 'אפור', hex: '#9ca3af' }
         ];
 
         // ================= AUDIO SYNTHESIZER =================
@@ -1015,28 +1047,44 @@
             currentSubmode = submode;
             const typeBtn = document.getElementById('submode-type-btn');
             const choiceBtn = document.getElementById('submode-choice-btn');
+            const colorsBtn = document.getElementById('submode-colors-btn');
             const categoryBtn = document.getElementById('submode-category-btn');
             const typeView = document.getElementById('game-type-view');
             const choiceView = document.getElementById('game-choice-view');
+            const colorsView = document.getElementById('game-colors-view');
 
             if (submode === 'type') {
                 typeView.classList.remove('hidden');
                 choiceView.classList.add('hidden');
+                colorsView.classList.add('hidden');
                 typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
                 choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                colorsBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
                 categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
             } else if (submode === 'choice') {
                 typeView.classList.add('hidden');
                 choiceView.classList.remove('hidden');
+                colorsView.classList.add('hidden');
                 choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
                 typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                colorsBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+            } else if (submode === 'colors') {
+                typeView.classList.add('hidden');
+                choiceView.classList.add('hidden');
+                colorsView.classList.remove('hidden');
+                colorsBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
+                typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
                 categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
             } else {
                 typeView.classList.add('hidden');
                 choiceView.classList.remove('hidden');
+                colorsView.classList.add('hidden');
                 categoryBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-indigo-600 text-white shadow-indigo-200";
                 typeBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
                 choiceBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
+                colorsBtn.className = "flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-base transition-all shadow-sm bg-white text-slate-700 hover:bg-slate-50 border border-slate-200";
                 if (currentCategory === 'all') {
                     const category = getDetectedCategories()[0];
                     if (category) currentCategory = category.id;
@@ -1070,8 +1118,17 @@
                 containerEl.classList.add('hidden');
                 return;
             }
-            const randIndex = Math.floor(Math.random() * activePool.length);
-            currentQuestionWord = activePool[randIndex];
+            if (currentSubmode === 'colors') {
+                const availableColors = COLOR_GAME_WORDS.filter(color =>
+                    wordBank.some(word => word.en.toLowerCase() === color.en.toLowerCase())
+                );
+                const colorPool = availableColors.length >= 4 ? availableColors : COLOR_GAME_WORDS;
+                const randIndex = Math.floor(Math.random() * colorPool.length);
+                currentQuestionWord = colorPool[randIndex];
+            } else {
+                const randIndex = Math.floor(Math.random() * activePool.length);
+                currentQuestionWord = activePool[randIndex];
+            }
 
             // Set UI English word
             document.getElementById('current-word-en').innerText = currentQuestionWord.en;
@@ -1080,8 +1137,12 @@
             document.getElementById('type-input').value = "";
             document.getElementById('type-input').focus();
 
-            // Setup Multiple Choice if active
-            setupMultipleChoiceOptions();
+            // Setup the active submode
+            if (currentSubmode === 'colors') {
+                setupColorGameOptions();
+            } else {
+                setupMultipleChoiceOptions();
+            }
         }
 
         function setupMultipleChoiceOptions() {
@@ -1120,6 +1181,48 @@
                 btn.onclick = () => checkChoiceAnswer(opt, btn);
                 container.appendChild(btn);
             });
+        }
+
+        function setupColorGameOptions() {
+            const container = document.getElementById('color-options');
+            container.innerHTML = "";
+            if (!currentQuestionWord) return;
+
+            const correctColor = COLOR_GAME_WORDS.find(
+                color => color.en.toLowerCase() === currentQuestionWord.en.toLowerCase()
+            );
+            if (!correctColor) return;
+
+            let options = [correctColor];
+            const otherColors = COLOR_GAME_WORDS
+                .filter(color => color.en !== correctColor.en)
+                .sort(() => 0.5 - Math.random());
+            options.push(...otherColors.slice(0, 3));
+            options.sort(() => 0.5 - Math.random());
+
+            options.forEach(color => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'group relative h-28 rounded-3xl border-4 border-white shadow-lg transition-all active:scale-95 hover:scale-[1.03]';
+                btn.style.backgroundColor = color.hex;
+                btn.title = color.he;
+                btn.setAttribute('aria-label', `צבע ${color.he}`);
+                btn.innerHTML = `
+                    <span class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold ${color.en === 'White' || color.en === 'Yellow' ? 'bg-slate-800/75 text-white' : 'bg-white/85 text-slate-800'}">
+                        ${color.he}
+                    </span>
+                `;
+                btn.onclick = () => checkColorAnswer(color, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkColorAnswer(selectedColor, buttonEl) {
+            if (cleanString(selectedColor.he) === cleanString(currentQuestionWord.he)) {
+                onCorrectAnswer();
+            } else {
+                onWrongAnswer(`לא נורא! הצבע הנכון הוא ${currentQuestionWord.he} (${currentQuestionWord.en}).`);
+            }
         }
 
         function handleTypeSubmit(e) {
